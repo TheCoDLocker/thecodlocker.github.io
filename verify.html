@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How CODLOCKER Verifies Pro Settings</title>
-<meta name="description" content="Where every number on CODLOCKER comes from: players' own streams, official league data, and event broadcasts — never guesses.">
-
-
+<meta name="description" content="Where every number on CODLOCKER comes from: players' own streams, official league data, and event broadcasts, never guesses.">
 <meta property="og:image" content="https://thecodlocker.com/og-verify.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://thecodlocker.com/og-verify.png">
@@ -15,67 +13,63 @@
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <meta property="og:title" content="How CODLOCKER Verifies Pro Settings">
-<meta property="og:description" content="Where every number on CODLOCKER comes from: players' own streams, official league data, and event broadcasts — never guesses.">
+<meta property="og:description" content="Where every number on CODLOCKER comes from: players' own streams, official league data, and event broadcasts, never guesses.">
 <meta property="og:type" content="website">
-
 <meta property="og:url" content="https://thecodlocker.com/verify.html">
+<meta name="theme-color" content="#0d0f12">
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts.css">
-<link rel="stylesheet" href="assets/pages.css">
-<link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/redesign.css">
-<link rel="stylesheet" href="assets/fixes.css?v=29.1">
+<link rel="stylesheet" href="assets/ui.css?v=68">
+<script src="assets/locker-data.js?v=68" defer></script>
+<script src="assets/ui.js?v=68" defer></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+<a class="logo" href="index.html"><img src="logo.png" alt="" width="32" height="32"><span>COD<b>LOCKER</b></span></a>
+<nav class="nav" id="site-nav" aria-label="Main"><a href="index.html#players">Players</a><a href="classes.html">Classes<em>new</em></a><a href="mw4-pro-settings.html">MW4 settings</a><a href="compare.html">Compare</a><a href="stats.html">Stats</a><a href="guides.html">Guides</a><a href="news.html">News</a><details class="nav-team"><summary>Teams</summary><div class="team-dropdown"><a href="optic.html" style="--team:#93C950;--ink:#0b0d10"><img class="ink-logo" src="team-logos/ink/optic.webp" alt="" loading="lazy" decoding="async">OpTic Texas</a><a href="faze.html" style="--team:#E43D30;--ink:#0b0d10"><img class="ink-logo" src="team-logos/ink/faze.webp" alt="" loading="lazy" decoding="async">FaZe Vegas</a><a href="m8.html" style="--team:#A35CFF;--ink:#0b0d10"><img class="ink-logo" src="team-logos/ink/m8.webp" alt="" loading="lazy" decoding="async">Paris Gentle Mates</a><a href="thieves.html" style="--team:#E8322E;--ink:#0b0d10"><img class="ink-logo" src="team-logos/ink/thieves.webp" alt="" loading="lazy" decoding="async">Los Angeles Thieves</a><a href="koi.html" style="--team:#FF8A00;--ink:#0b0d10"><img class="ink-logo" src="team-logos/ink/koi.webp" alt="" loading="lazy" decoding="async">Toronto KOI</a><a href="falcons.html" style="--team:#00C48C;--ink:#0b0d10"><img class="ink-logo" src="team-logos/ink/falcons.webp" alt="" loading="lazy" decoding="async">Riyadh Falcons</a><a href="heretics.html" style="--team:#2E6BFF;--ink:#ffffff;--logo:invert(1)"><img class="ink-logo" src="team-logos/ink/heretics.webp" alt="" loading="lazy" decoding="async">Miami Heretics</a><a href="cloud9.html" style="--team:#00AEEF;--ink:#0b0d10"><img class="ink-logo" src="team-logos/ink/cloud9.webp" alt="" loading="lazy" decoding="async">Cloud9 New York</a><a href="g2.html" style="--team:#EE3D40;--ink:#0b0d10"><img class="ink-logo" src="team-logos/ink/g2.webp" alt="" loading="lazy" decoding="async">G2 Minnesota</a><a href="surge.html" style="--team:#38B6FF;--ink:#0b0d10"><img class="ink-logo" src="team-logos/ink/surge.webp" alt="" loading="lazy" decoding="async">Vancouver Surge</a><a href="carolina.html" style="--team:#1E90D6;--ink:#0b0d10"><img class="ink-logo" src="team-logos/ink/carolina.webp" alt="" loading="lazy" decoding="async">Carolina Royal Ravens</a><a href="boston.html" style="--team:#2BD97C;--ink:#0b0d10"><img class="ink-logo" src="team-logos/ink/boston.webp" alt="" loading="lazy" decoding="async">Boston Breach</a></div></details></nav>
+<div class="find"><input id="globalPlayerSearch" type="search" autocomplete="off" placeholder="Search players" aria-label="Search players"><kbd aria-hidden="true">/</kbd><div class="header-results" id="globalPlayerResults"></div></div>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><i></i><span>Menu</span></button>
+</div></header>
+<main id="main-content"><div class="wrap phead"><h1 class="is-title">How We Verify</h1></div>
+<div class="wrap"><div class="read"><article class="article"><p>Every number on CODLOCKER traces to one of three sources, in order of preference:</p>
+<p><b>1. The player themselves.</b> Most settings come directly from a player's own Twitch channel, either shown on stream or via the chat commands (!sens, !fov, !controller, !deadzone) their own bots answer with. Nothing is closer to the source than the player's account publishing their own numbers.</p>
+<p><b>2. Official league data.</b> The Call of Duty League publishes select player settings, including button layouts. Where the league has published a value, we use it and mark it accordingly.</p>
+<p><b>3. Event broadcasts and interviews.</b> Settings visibly confirmed on official broadcasts or stated by the player in interviews.</p>
+<p>What we never do: guess, copy from unsourced lists, or fill a blank with a plausible number. If a page says a setting hasn't been shown, or a table has a dash in it, we don't have a verified value. The <b>Verified</b> badge means the page's data came from the sources above; <b>Unverified</b> marks community-reported values still awaiting confirmation.</p>
+<p>Pros change settings mid-season constantly, so every player page carries a last-updated date. Spot something stale or wrong? <a href="contact.html">Tell us</a>. Corrections with a source (clip, VOD timestamp, stream link) get fixed same-day.</p>
 
-
-<link rel="stylesheet" href="assets/locker.css?v=29.1"><script src="assets/locker-data.js?v=43" defer></script><script src="assets/locker.js?v=43" defer></script><link rel="stylesheet" href="assets/season.css?v=43"></head>
-<body class="locker-ui">
-<a class="locker-skip" href="#main-content">Skip to content</a><header class="site"><div class="wrap">
-<a class="logo" href="index.html"><img src="logo.png" alt="CODLOCKER" class="logomark">COD<b>LOCKER</b></a>
-<nav class="nav" id="site-nav" aria-label="Main navigation"><a href="index.html#players">Players</a><a href="mw4-pro-settings.html" class="navbtn nav-mw4">MW4</a><a href="classes.html" class="navbtn nav-classes">Classes<em>new</em></a><a href="stats.html">Stats</a><a href="guides.html">Guides</a><details class="nav-team"><summary>Teams</summary><div class="team-dropdown"><a class="team-drop-link" href="optic.html"><span class="team-drop-logo"><img src="team-logos/optic.jpg" alt="" loading="lazy"></span><span class="team-drop-name">OpTic Texas</span></a><a class="team-drop-link" href="thieves.html"><span class="team-drop-logo"><img src="team-logos/thieves.svg" alt="" loading="lazy"></span><span class="team-drop-name">Los Angeles Thieves</span></a><a class="team-drop-link" href="m8.html"><span class="team-drop-logo"><img src="team-logos/m8.webp" alt="" loading="lazy"></span><span class="team-drop-name">Paris Gentle Mates</span></a><a class="team-drop-link" href="faze.html"><span class="team-drop-logo"><img src="team-logos/faze.jpg" alt="" loading="lazy"></span><span class="team-drop-name">FaZe Vegas</span></a><a class="team-drop-link" href="falcons.html"><span class="team-drop-logo"><img src="team-logos/falcons.jpg" alt="" loading="lazy"></span><span class="team-drop-name">Riyadh Falcons</span></a><a class="team-drop-link" href="heretics.html"><span class="team-drop-logo"><img src="team-logos/heretics.png" alt="" loading="lazy"></span><span class="team-drop-name">Miami Heretics</span></a><a class="team-drop-link" href="koi.html"><span class="team-drop-logo"><img src="team-logos/koi.svg" alt="" loading="lazy"></span><span class="team-drop-name">Toronto KOI</span></a><a class="team-drop-link" href="g2.html"><span class="team-drop-logo"><img src="team-logos/g2.webp" alt="" loading="lazy"></span><span class="team-drop-name">G2 Minnesota</span></a><a class="team-drop-link" href="carolina.html"><span class="team-drop-logo"><img src="team-logos/carolina.png" alt="" loading="lazy"></span><span class="team-drop-name">Carolina Royal Ravens</span></a><a class="team-drop-link" href="index.html?team=m80#players"><span class="team-drop-logo"><span class="rail-text-logo" style="--team:#D7DCE2" aria-hidden="true">M80</span></span><span class="team-drop-name">M80 Boston</span></a><a class="team-drop-link" href="cloud9.html"><span class="team-drop-logo"><img src="team-logos/cloud9.png" alt="" loading="lazy"></span><span class="team-drop-name">Cloud9 New York</span></a><a class="team-drop-link" href="surge.html"><span class="team-drop-logo"><img src="team-logos/surge.webp" alt="" loading="lazy"></span><span class="team-drop-name">Vancouver Surge</span></a></div></details><a href="compare.html">Compare</a></nav>
-<div class="header-searchbox"><input id="globalPlayerSearch" type="search" autocomplete="off" placeholder="Search players" aria-label="Search all players"><span class="header-search-icon">⌕</span><div class="header-results" id="globalPlayerResults"></div><kbd class="search-shortcut" aria-hidden="true">/</kbd></div>
-<button class="locker-menu" type="button" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><b>Menu</b></button></div></header><div class="page-shell" id="main-content"><div class="page-frame">
-<section class="page-hero"><a class="page-back" href="index.html">← Back to players</a><div class="page-kicker">CODLOCKER</div><h1>How We Verify</h1></section>
-<section class="page-body"><div class="article-prose">
-<div style="color:var(--text);font-size:15px;line-height:1.8">
-<p>Every number on CODLOCKER traces to one of three sources, in order of preference:</p>
-<p style="margin-top:14px"><b>1. The player themselves.</b> Most settings come directly from a player's own Twitch channel — either shown on stream or via the chat commands (!sens, !fov, !controller, !deadzone) their own bots answer with. Nothing is closer to the source than the player's account publishing their own numbers.</p>
-<p style="margin-top:14px"><b>2. Official league data.</b> The Call of Duty League publishes select player settings, including button layouts. Where the league has published a value, we use it and mark it accordingly.</p>
-<p style="margin-top:14px"><b>3. Event broadcasts and interviews.</b> Settings visibly confirmed on official broadcasts or stated by the player in interviews.</p>
-<p style="margin-top:14px">What we never do: guess, copy from unsourced lists, or fill a blank with a plausible number. A page showing a dash means we don't have a verified value — full stop. The <b style="color:var(--good)">Verified</b> badge means the page's data came from the sources above; <b style="color:var(--accent)">Unverified</b> marks community-reported values still awaiting confirmation.</p>
-<p style="margin-top:14px">Pros change settings mid-season constantly, so every player page carries a last-updated date. Spot something stale or wrong? <a href="contact.html" style="color:var(--accent)">Tell us</a> — corrections with a source (clip, VOD timestamp, stream link) get fixed same-day.</p>
-</div>
-<h2 style="font-family:'Barlow Condensed';font-size:26px;text-transform:uppercase;margin:30px 0 10px">Why a value can be missing</h2>
+<h2 id="why-a-value-can-be-missing">Why a value can be missing</h2>
 <p>A dash means no source we accept has published that field for that player. About a third of the controller records here sit that way, usually because a pro has shown sensitivity and field of view on stream but never opened the deadzone submenu on camera. Filling those with a league average would make the page look complete and make it useless, so they stay empty.</p>
-
-<p style="margin-top:14px">The same rule governs partial captures. Where a stream overlay,
+<p>The same rule governs partial captures. Where a stream overlay,
 webcam or alert covers part of a menu, the covered field is marked rather than inferred from the
 rows around it.</p>
-<h2 style="font-family:'Barlow Condensed';font-size:26px;text-transform:uppercase;margin:30px 0 10px">Reading a capture date</h2>
+<h2 id="reading-a-capture-date">Reading a capture date</h2>
 <p>Every populated section carries the date the values were seen and the game they were seen in. A sensitivity captured in Black Ops 7 and one captured in the Modern Warfare 4 beta are different claims about the same player even when the number is identical, because there is no guarantee the aim curves behave the same way across titles.</p>
-
-<p style="margin-top:14px">Pros also change settings mid-season, often after a bad event. A page
+<p>Pros also change settings mid-season, often after a bad event. A page
 dated four months ago is not wrong, but it is old, and the date is there so you can weigh it
 yourself instead of assuming everything on the site was checked this morning.</p>
-<h2 style="font-family:'Barlow Condensed';font-size:26px;text-transform:uppercase;margin:30px 0 10px">Hardware is described, not guessed</h2>
+<h2 id="hardware-is-described-not-guessed">Hardware is described, not guessed</h2>
 <p>Controller entries are the field most often reported wrongly elsewhere, because two different
-things get collapsed into one name. A builder is the company that assembles the pad — Battle
+things get collapsed into one name. A builder is the company that assembles the pad: Battle
 Beaver, SCUF, Demonwork. A board is a component fitted inside it, and a Marius board is what gives
 a controller native 8 kHz polling. A pad can have both, one, or neither, and calling a
 controller a “Marius” says nothing about who built it.</p>
-
-<p style="margin-top:14px">We record them separately for that reason. Where a team is sponsored by
+<p>We record them separately for that reason. Where a team is sponsored by
 a builder, the whole roster is listed on that builder's pads and the entry says the source is the
 sponsorship rather than an individual capture, so you can tell the difference between a player who
 showed the pad and a player whose team supplies it.</p>
-<h2 style="font-family:'Barlow Condensed';font-size:26px;text-transform:uppercase;margin:30px 0 10px">Corrections</h2>
-<p>A correction needs something checkable attached — a clip, a VOD with a timestamp, a stream link, a league post. With that, the change goes up the same day and the page’s updated date moves. Without it we cannot use it, however confident the report is.</p>
-
-<p style="margin-top:14px">Send anything you find to the <a href="contact.html">contact page</a>. A report that a value has gone stale is as useful as one saying it is wrong.</p>
-</div></section>
-</div></div>
-<footer><div class="wrap">
-<a class="footer-brand" href="index.html"><img src="logo.png" alt="">COD<b>LOCKER</b></a>
-<div class="footer-links"><a href="news.html">News</a><a href="guides.html">Guides</a><a href="verify.html">How We Verify</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a><a href="support.html">Support</a></div>
-<span>© 2026 CODLOCKER · Fan-made. Not affiliated with Activision or the Call of Duty League.</span>
+<h2 id="corrections">Corrections</h2>
+<p>A correction needs something checkable attached: a clip, a VOD with a timestamp, a stream link, a league post. With that, the change goes up the same day and the page’s updated date moves. Without it we cannot use it, however confident the report is.</p>
+<p>Send anything you find to the <a href="contact.html">contact page</a>. A report that a value has gone stale is as useful as one saying it is wrong.</p></article><aside class="aside"><h2>On this page</h2><ul class="jump"><li><a href="#why-a-value-can-be-missing">Why a value can be missing</a></li><li><a href="#reading-a-capture-date">Reading a capture date</a></li><li><a href="#hardware-is-described-not-guessed">Hardware is described, not guessed</a></li><li><a href="#corrections">Corrections</a></li></ul></aside></div></div></main>
+<footer class="foot"><div class="wrap">
+<div><a class="logo" href="index.html"><img src="logo.png" alt="" width="32" height="32"><span>COD<b>LOCKER</b></span></a><p>Settings and classes from Call of Duty League pros. Fan-made, and not affiliated with Activision or the Call of Duty League.</p><p>© 2026 CODLOCKER</p></div>
+<div><h2>Settings</h2><ul><li><a href="index.html#players">Players</a></li><li><a href="classes.html">Classes</a></li><li><a href="mw4-pro-settings.html">MW4 settings</a></li><li><a href="compare.html">Compare</a></li><li><a href="stats.html">League stats</a></li></ul></div>
+<div><h2>Read</h2><ul><li><a href="guides.html">Guides</a></li><li><a href="news.html">News</a></li><li><a href="updates.html">Update log</a></li><li><a href="verify.html">How we verify</a></li></ul></div>
+<div><h2>Site</h2><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="support.html">Support</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="cookies.html">Cookies</a></li></ul></div>
 </div></footer>
-<script id="v313-nav">(function(){var p=(location.pathname.split("/").pop()||"index.html").toLowerCase();document.querySelectorAll(".nav a[href]").forEach(function(a){var h=(a.getAttribute("href")||"").split("/").pop().toLowerCase();if(h&&h===p)a.setAttribute("aria-current","page");});var d=document.querySelector(".nav-team");if(d&&d.querySelector('a[href="'+p+'"]'))d.setAttribute("data-current","");})();</script>
-<div class="locker-toast" role="status" aria-live="polite" hidden></div><button type="button" class="locker-top" aria-label="Back to top" hidden>↑</button></body></html>
+<div class="toast" role="status" aria-live="polite" hidden></div>
+<button class="totop" type="button" aria-label="Back to top" hidden></button>
+</body>
+</html>
