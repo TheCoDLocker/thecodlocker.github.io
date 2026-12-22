@@ -6,7 +6,7 @@
 :root{
   --bg:#050607;--pit:#0a0c0f;--door:#101318;--door2:#191d23;--seam:#252b32;--seam2:#3b444e;
   --text:#fff;--soft:#d3d9e0;--muted:#a8b1bb;--dim:#87919c;
-  --accent:#ff6333;--ink:#0b0d10;--team:#ff6333;--good:#7fd18b;
+  --accent:#ff6333;--ink:#0b0d10;--team:#ff6333;--good:#7fd18b;--swap:#ff8a5c;
   --cond:'Saira Extra Condensed','Arial Narrow',Impact,sans-serif;
   --sans:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
   --gut:clamp(16px,3.6vw,52px);--max:1336px;--cw:min(var(--max),calc(100vw - 2*var(--gut)));
@@ -351,6 +351,7 @@ html[data-season=mw4] [data-season-panel=bo7],html[data-season=bo7] [data-season
 .shot:hover img{outline:2px solid var(--team);outline-offset:-2px}
 .shots-title{margin:4px 0 12px;font-size:26px}
 .cols+.shots,.cols+.shots-title,.cols+.srcs{margin-top:30px}
+.srcs-p.is-after{margin-top:24px}
 .viewer{width:min(1400px,96vw);max-width:none;max-height:94vh;padding:0;border:0;background:var(--bg);color:var(--text)}
 .viewer::backdrop{background:rgba(3,4,5,.9)}
 .viewer img{width:100%;max-height:calc(94vh - 62px);object-fit:contain;background:#000}
@@ -368,10 +369,11 @@ html[data-season=mw4] [data-season-panel=bo7],html[data-season=bo7] [data-season
 .gs-stage>.mark{z-index:-1;left:30%;top:10%;width:40%;height:76%;opacity:.08}
 .gs-stage header{position:absolute;left:2.7cqw;top:2.7cqw;z-index:2}
 .gs-stage h3{font-weight:800;font-size:clamp(44px,6.9cqw,92px);line-height:.76;letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap}
-.is-pro .gs-stage h3{font-size:clamp(40px,7.6cqw,80px)}
+.is-pro .gs-stage h3{font-size:clamp(40px,6cqw,80px)}
 .gs-stage h3 a{text-decoration:none}
 .gs-stage h3 a:hover{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
 .gs-stage header p{margin-top:14px;font-weight:500;font-size:16px;line-height:1.3;color:var(--soft)}
+@container (max-width:1040px){.gs-stage header p{max-width:8.6em}}
 .gs-gun{position:absolute;max-width:none;filter:drop-shadow(0 28px 22px rgba(0,0,0,.55))}
 .gs-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .gs-lines path{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.5}
@@ -379,7 +381,6 @@ html[data-season=mw4] [data-season-panel=bo7],html[data-season=bo7] [data-season
 .gs-att .att{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap}
 .gs-att dt{font-weight:500;font-size:14px;line-height:1;color:var(--soft)}
 .gs-att dd{margin-top:6px;font:700 clamp(18px,2.03cqw,27px)/1 var(--cond)}
-.is-pro .gs-att dd{font-size:clamp(18px,2.6cqw,27px)}
 .gs-att .att-kind{display:none}
 .gs-att .is-miss{left:auto;right:2.7cqw;bottom:3cqw;transform:none;text-align:right}
 .gs-att .is-miss dd{color:var(--muted);font-weight:600}
@@ -412,26 +413,34 @@ html[data-season=mw4] [data-season-panel=bo7],html[data-season=bo7] [data-season
 .gun-hd{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px 26px;margin-bottom:28px}
 .gun-hd h2{margin-left:-.03em;font-weight:800;font-size:clamp(76px,13vw,190px);line-height:.74;letter-spacing:-.015em;text-transform:uppercase}
 .gun-hd p{padding-bottom:4px;font-size:18px;color:var(--muted)}
-.armory{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
-.who-list{display:grid;gap:5px;align-content:start}
-.who-list p{margin:12px 0 4px;font-size:15px;color:var(--muted)}
+.armory{scroll-margin-top:84px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:6px;margin-bottom:26px}
+.pick{display:flex;align-items:center;gap:10px;height:48px;padding:0 9px 0 0;border:0;background:var(--door);color:#fff;text-align:left}
+.pick .pp{width:48px;height:48px}
+.pick b{font:700 21px/1 var(--cond);text-transform:uppercase;white-space:nowrap}
+.pick:hover{background:var(--door2)}
+.pick[aria-selected=true]{background:var(--team);color:var(--ink);clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%)}
+.pick:focus-visible{outline-offset:-3px;outline-color:#fff}
+/* several builds by one pro on one gun */
+.vers-bar{display:flex;align-items:center;gap:8px 18px;margin-bottom:14px}
+.vers-bar p{flex:0 0 auto;font-size:15px;color:var(--muted)}
+.ver-tabs{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.ver-tabs::-webkit-scrollbar{display:none}
+.ver-tabs button{flex:0 0 auto;height:40px;padding:0 15px;border:0;background:var(--door);color:var(--soft);font:500 15px/1 var(--sans);white-space:nowrap}
+.ver-tabs button:hover{background:var(--door2);color:#fff}
+.ver-tabs button[aria-selected=true]{background:var(--door2);color:#fff;font-weight:600;box-shadow:inset 0 -3px var(--team)}
+.ver-tabs button:focus-visible{outline-offset:-3px;outline-color:#fff}
+.gs-set .vers-bar{padding-top:22px;margin-bottom:0}
 .who{display:flex;align-items:center;gap:14px;width:100%;padding:0;border:0;background:none;color:var(--soft);text-align:left;text-decoration:none}
-.who b{display:block;font:700 25px/.9 var(--cond);color:#fff;text-transform:uppercase}
-.who small{display:block;margin-top:4px;font-size:13px;line-height:1.1;color:var(--muted)}
-.who-list .who{height:52px;padding-right:12px;background:var(--door)}
-.who-list .who .pp{width:52px;height:52px}
-.who-list .who:hover{background:var(--door2)}
-.who-list .who[aria-selected=true]{background:var(--team);color:var(--ink);clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%)}
-.who-list .who[aria-selected=true] b,.who-list .who[aria-selected=true] small{color:var(--ink)}
-.who-list .who:focus-visible{outline-offset:-3px;outline-color:#fff}
 .armory-view .gs{scroll-margin-top:90px}
 .mx-hd{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:10px 30px;margin:64px 0 18px}
 .mx-hd h3{font-weight:800;font-size:clamp(38px,4vw,54px);line-height:.84;text-transform:uppercase}
 .mx-key{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--muted)}
-.mx-key i{width:16px;height:16px;background:#fff}
+.mx-key i{width:16px;height:16px;background:var(--swap)}
 .mx-note{margin-top:14px}
-.mx-gun{margin:44px 0 14px;font-weight:800;font-size:clamp(34px,3.4vw,46px);text-transform:uppercase}
-.mx-gun:first-of-type{margin-top:0}
+.gun-row{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:8px 30px;margin:44px 0 14px}
+.gun-row:first-child,.sec-head+.gun-row{margin-top:0}
+.mx-gun{font-weight:800;font-size:clamp(34px,3.4vw,46px);text-transform:uppercase}
 .mx-gun a{text-decoration:none}
 .mx-gun a:hover{color:var(--team)}
 
@@ -478,25 +487,42 @@ html[data-season=mw4] [data-season-panel=bo7],html[data-season=bo7] [data-season
 .data-table th[tabindex]:hover{color:var(--text)}
 .data-table th[aria-sort=ascending]::after,.data-table th[aria-sort=descending]::after{content:"";display:inline-block;margin-left:7px;border:5px solid transparent;border-bottom-color:var(--accent);transform:translateY(-3px)}
 .data-table th[aria-sort=descending]::after{transform:rotate(180deg) translateY(-2px)}
-/* who runs what */
-.mx table{min-width:1000px;table-layout:fixed;border-collapse:separate;border-spacing:0 5px}
-.mx thead th{padding:0 14px 12px;border:0;font-size:14px;line-height:1.2;vertical-align:top;white-space:normal}
-.mx thead b{display:block;margin-top:7px;font:700 22px/.96 var(--cond);color:#fff}
-.mx thead small{display:block;margin-top:5px;font-size:14px}
-.mx .mx-sep th{height:auto;padding:16px 0 4px;background:none;color:var(--muted);font-weight:500;font-size:15px}
-.mx thead th:first-child,.mx tbody th{width:206px;padding:0}
-.mx td{height:58px;padding:8px 14px;border:0;background:var(--door);color:var(--muted);font-size:16px;line-height:1.2}
-.mx tbody th{border:0;background:var(--door);white-space:normal}
-.mx tbody th .who{display:flex;width:100%;height:58px;font:400 16px/1.2 var(--sans);text-transform:none}
-.mx tbody th .who:hover{text-decoration:none}
-.mx tbody th .pp{width:58px;height:58px}
-.mx td.is-odd{background:#fff;color:var(--ink);font-weight:600}
-.mx td.is-none{background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(255,255,255,.035) 7px 8px),var(--pit)}
-.mx tbody tr:hover td:not(.is-odd):not(.is-none),.mx tbody tr:not(.mx-sep):hover th{background:var(--door2);color:#fff}
-.mx tr.is-old td,.mx tr.is-old .who{opacity:.62}
-.mx tr.is-old:hover td,.mx tr.is-old:hover .who{opacity:1}
-.mx tr.is-sel th{background:var(--team)}
-.mx tr.is-sel .who b,.mx tr.is-sel .who small{color:var(--ink)}
+table .ls{display:block;margin-top:3px;font-size:13px;line-height:1.2;color:var(--dim)}
+/* who runs what: a block per build, with everybody who is on it */
+.bt table{min-width:1000px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.bt thead th{height:auto;padding:0 14px 12px;border:0;background:none;font-size:14px;line-height:1.2;color:var(--muted)}
+.bt thead th:first-child{padding-left:16px}
+.bt thead th:first-child,.bt .parts>th{width:212px}
+.bt .parts>th{padding:0}
+.bt tbody::after{content:"";display:block;height:8px}
+.bt .parts>th,.bt .parts>td{height:64px;border:0;background:var(--door);line-height:1.2;vertical-align:middle}
+.bt .parts>td{padding:9px 14px;color:#fff;font-size:16px;font-weight:500;white-space:normal}
+.bt .parts>td.is-swap{color:var(--swap);font-weight:700}
+.bt .parts>td.is-none::before{content:"";display:block;width:14px;height:2px;background:var(--seam2)}
+.bt .many{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 8px;padding:8px 0 6px 16px;color:var(--soft);font-weight:500;font-size:16px}
+.bt .many b{font:800 46px/.8 var(--cond);color:#fff}
+.bt .many small{grid-column:1/-1;margin-top:9px;font-size:13px;line-height:1;color:var(--muted)}
+.bt .pros>td{position:static!important;padding:0 14px 14px 16px;border:0;background:var(--door)!important;white-space:normal}
+.bt .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px 6px;padding-top:14px;border-top:1px solid var(--seam)}
+.face{container-type:inline-size;display:flex;align-items:center;gap:9px;height:44px;min-width:0;padding:0;border:0;background:none;color:var(--soft);text-align:left;text-decoration:none}
+.face .pp{flex:0 0 auto;width:44px;height:44px}
+.bt .face b{display:block;font:700 min(21px,calc((100cqw - 55px)/var(--em)))/.9 var(--cond);color:#fff;text-transform:uppercase;white-space:nowrap}
+.face small{display:block;margin-top:4px;font-size:13px;line-height:1;color:var(--muted);white-space:nowrap}
+.face:hover{background:var(--door2)}
+.face:focus-visible{outline-offset:-2px}
+.face.is-sel{background:color-mix(in srgb,var(--team) 34%,var(--door))}
+.face.is-sel small{color:var(--soft)}
+.is-solo .face{gap:12px;width:100%;height:64px}
+.is-solo .face .pp{width:64px;height:64px}
+.bt .is-solo .face b{font-size:24px}
+.bt-sub{margin:34px 0 16px;font-size:28px;text-transform:uppercase}
+.older{margin-top:26px}
+.older>summary{display:flex;align-items:center;gap:12px;padding:16px 0;border-top:1px solid var(--seam2);font:700 28px/1 var(--cond);color:#fff;text-transform:uppercase;cursor:pointer;list-style:none}
+.older>summary::-webkit-details-marker{display:none}
+.older>summary small{font:500 16px/1 var(--sans);color:var(--muted)}
+.older>summary::after{content:"";width:9px;height:9px;margin:-5px 8px 0 auto;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.older[open]>summary::after{margin-top:6px;transform:rotate(225deg)}
+.older .bt{margin-top:10px}
 
 /* ---------- page head for everything that isn't a player ---------- */
 .phead{padding:54px 0 0}
@@ -752,6 +778,8 @@ body:has(.tray:not([hidden])) .totop{bottom:92px}
   .nav>a,.nav summary{padding:0 10px}
   .top-in{gap:16px}
   .menu-tabs button{padding:0 13px;font-size:24px}
+  .gunpick button{padding-inline:14px}
+  .gunpick b{font-size:21px}
 }
 @media(min-width:641px){.phero:has(.phero-act) h1{font-size:min(212px,calc((100cqw - 46px - 316px)/var(--em)))}}
 @media(max-width:1060px){
@@ -766,16 +794,31 @@ body:has(.tray:not([hidden])) .totop{bottom:92px}
   .find{flex:0 1 260px}
   .teamband{grid-template-columns:repeat(6,minmax(0,1fr))}
   .sorted{--n:4}
-  .armory{grid-template-columns:minmax(0,1fr);gap:20px}
-  .who-list{display:flex;gap:8px;overflow-x:auto;margin-inline:calc(-1*var(--gut));padding-inline:var(--gut);scrollbar-width:none}
-  .who-list::-webkit-scrollbar{display:none}
-  .who-list p{flex:0 0 auto;align-self:center;margin:0 4px 0 12px}
-  .who-list .who{flex:0 0 auto;width:auto;min-width:150px;padding-right:18px}
   .gunpick{display:flex;overflow-x:auto;margin-inline:calc(-1*var(--gut));padding-inline:var(--gut);scrollbar-width:none}
   .gunpick::-webkit-scrollbar{display:none}
-  .gunpick button{flex:0 0 clamp(206px,24vw,230px)}
+  .gunpick button{flex:0 0 clamp(206px,24vw,230px);padding-inline:18px}
+  .gunpick b{font-size:22px}
   .gs-foot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .gs-act{grid-column:1/-1}
+  /* who runs what: too many columns for this width, so every build is written out as slot and part */
+  .bt{overflow:visible}
+  .bt table,.bt tbody,.bt .pros,.bt .pros>td{display:block;min-width:0}
+  .bt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .bt tbody{margin-bottom:10px;padding:18px 20px 20px;background:var(--door)}
+  .bt tbody::after{content:none}
+  .bt .parts{display:grid;grid-template-columns:172px repeat(3,minmax(0,1fr));column-gap:22px;margin-bottom:-12px}
+  .bt .parts>th,.tbl.bt:not(:has(.compare-table)) .parts>th:first-child{position:static;display:block;grid-row:1/span 9;width:auto;height:auto;background:none!important}
+  .bt .parts>td{display:block;height:auto;padding:0 0 14px;background:none;font-size:17px}
+  .bt .parts>td::before{content:attr(data-slot);display:block;margin-bottom:3px;font-size:14px;font-weight:400;color:var(--muted)}
+  .bt .parts>td.is-none{display:none}
+  .bt .many{padding:2px 0 0}
+  .bt .pros>td{padding:0;background:none!important}
+  .bt .faces{margin-top:16px}
+  .is-solo .face .pp{width:46px}
+}
+@media(max-width:940px){
+  .menu-bar{gap:8px}
+  .menu-tabs button{padding:0 9px;font-size:22px}
 }
 @media(max-width:860px){
   .sec{padding-top:76px}
@@ -831,15 +874,7 @@ body:has(.tray:not([hidden])) .totop{bottom:92px}
   .hist{flex:none;height:300px;min-height:0}
   .texts{grid-template-columns:1fr}
   .tbl td,.tbl th{white-space:nowrap}
-  .mx td{white-space:normal}
   .tbl:not(:has(.compare-table)) td:first-child,.tbl:not(:has(.compare-table)) tr>th:first-child{position:sticky;left:0;z-index:1;background:var(--bg)}
-  .mx tbody tr>th:first-child{background:var(--door)!important}
-  .mx tr.is-sel>th:first-child{background:var(--team)!important}
-  .mx thead th:first-child,.mx tbody th{width:148px}
-  .mx table{min-width:940px}
-  .mx tbody th .pp{width:44px}
-  .mx .who{gap:10px}
-  .mx .who b{font-size:22px}
   .compare-table td,.compare-table th{white-space:normal}
   .vsrow{grid-template-columns:1fr}
   .cmp-side .pc{--H:320px}
@@ -849,14 +884,14 @@ body:has(.tray:not([hidden])) .totop{bottom:92px}
   .gs-stage{--c:26px;aspect-ratio:auto;padding:20px 18px 24px}
   .gs-stage header{position:static}
   .gs-stage h3,.is-pro .gs-stage h3{font-size:min(58px,17.8cqw)}
-  .gs-stage header p{margin-top:10px}
+  .gs-stage header p{max-width:none;margin-top:10px}
   .gs-gun{position:relative;left:auto!important;top:auto!important;width:100%!important;margin:18px 0 20px}
   .gs-lines{display:none}
   .gs-stage>.mark{top:4%;height:46%;left:16%;width:68%}
   .gs-stage::after{background:radial-gradient(90% 40% at 50% 34%,color-mix(in srgb,var(--team) 84%,#fff),color-mix(in srgb,var(--team) 70%,#050607) 44%,color-mix(in srgb,var(--team) 20%,#050607) 88%,#0a0c0f)}
   .gs-att{display:grid}
   .gs-att .att,.gs-att .is-miss{position:static;transform:none;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:baseline;padding:9px 0 9px 12px;border-top:1px solid rgba(255,255,255,.16);text-align:left;white-space:normal}
-  .gs-att dd,.is-pro .gs-att dd{margin:0;font-size:25px}
+  .gs-att dd{margin:0;font-size:25px}
   .gs-foot,.is-pro .gs-foot{grid-template-columns:minmax(0,1fr);padding-top:20px}
 }
 @media(max-width:640px){
@@ -910,31 +945,36 @@ body:has(.tray:not([hidden])) .totop{bottom:92px}
   .gs-stats small{display:block;min-height:13px;margin-top:6px}
   .gs-act .btn{flex:1 1 auto}
   .mx-hd{margin-top:52px}
-  /* who runs what: a row per pro with his parts written out, so nothing scrolls sideways */
-  .mx{overflow:visible}
-  .mx table,.mx thead,.mx tbody,.mx thead tr{display:block;min-width:0}
-  .mx thead:not(:has(b)){display:none}
-  .mx thead tr{margin-bottom:20px}
-  .mx thead th,.mx thead th:first-child{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:baseline;gap:10px;width:auto;padding:9px 0;border-bottom:1px solid var(--seam);font-size:15px;white-space:normal}
-  .mx thead th:first-child{display:block;color:#fff;font-weight:600}
-  .mx thead b{margin:0;font-size:22px}
-  .mx thead small{margin:0;font-size:14px}
-  .mx tbody tr{display:block;position:relative;min-height:62px;margin-bottom:6px;padding:9px 10px 9px 152px;background:var(--door)}
-  .tbl.mx:not(:has(.compare-table)) tbody tr>th:first-child{position:absolute;inset:0 auto 0 0;display:block;width:142px;background:none!important}
-  .mx tbody th .who{height:100%;gap:9px;align-items:flex-start}
-  .mx tbody th .who>span:last-child{padding-top:10px}
-  .mx tbody th .pp{width:46px;height:100%;min-height:62px;max-height:74px}
-  .mx tbody th .who b{font-size:22px}
-  .mx tbody th .who small{font-size:13px}
-  .mx td{display:inline-block;height:auto;margin:0 12px 0 0;padding:2px 0;background:none;font-size:15px;line-height:1.35;color:var(--soft)}
-  .mx td.is-none{display:none}
-  .mx td.is-odd{padding:2px 7px;margin:2px 10px 2px 0}
-  .mx tbody tr:hover td:not(.is-odd):not(.is-none){background:none}
-  .mx tr.is-sel{background:color-mix(in srgb,var(--team) 24%,var(--door))}
-  .mx tr.is-sel .who b{color:#fff}
-  .mx tr.is-sel .who small{color:var(--soft)}
-  .mx tbody .mx-sep{min-height:0;margin:18px 0 8px;padding:0;background:none}
-  .tbl.mx:not(:has(.compare-table)) tbody .mx-sep>th:first-child{position:static;width:auto;height:auto;padding:0}
+  .mx-key{font-size:16px}
+  .bar:has(+.was){display:none}
+  /* the numbers come first on a phone, the team is on his face anyway */
+  .is-league th:nth-child(2),.is-league td:nth-child(2){display:none}
+  .is-league td,.is-league th{padding-inline:0 16px}
+  .is-moved td,.is-moved th{padding-inline:0 8px}
+  .is-moved .who,.is-league .who{gap:9px;font-size:22px}
+  .is-moved .pp,.is-league .pp{width:38px;height:38px}
+  .is-moved td b,.is-league td b{font-size:22px}
+  .picker{grid-template-columns:none;grid-template-rows:repeat(3,48px);grid-auto-flow:column;grid-auto-columns:144px;margin-inline:calc(-1*var(--gut));padding-inline:var(--gut);overflow-x:auto;scrollbar-width:none}
+  .picker::-webkit-scrollbar{display:none}
+  .vers-bar{flex-wrap:wrap}
+  .ver-tabs{margin-inline:calc(-1*var(--gut));padding-inline:var(--gut);width:100vw}
+  /* who runs what: one part per line */
+  .bt tbody{padding:14px 14px 15px}
+  .bt .parts{display:block;margin-bottom:0}
+  .bt .parts>th,.tbl.bt:not(:has(.compare-table)) .parts>th:first-child{margin-bottom:10px}
+  .bt .parts>td{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:baseline;padding:4px 0;line-height:1.25}
+  .bt .parts>td::before{margin:0;font-size:15px}
+  .bt .many{display:flex;flex-wrap:wrap;padding:0;font-size:18px}
+  .bt .many b{font-size:44px}
+  .bt .many small{margin:0 0 0 auto;font-size:14px}
+  .bt .faces{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;padding-top:14px}
+  .face,.face .pp{height:46px}
+  .face .pp{width:46px}
+  .bt .face b{font-size:min(23px,calc((100cqw - 57px)/var(--em)))}
+  .is-solo .face,.is-solo .face .pp{height:46px}
+  .is-solo .face .pp{width:46px}
+  .bt .is-solo .face b{font-size:26px}
+  .older>summary{padding:18px 0}
   .tile{min-height:0;padding:0 12px 14px 13px;--c:18px}
   .tile img{position:relative;left:-10px;top:0;width:calc(100% + 16px);margin:14px 0 12px}
   .tile img.is-bleed{left:-4px}

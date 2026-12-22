@@ -138,7 +138,8 @@
     set.tabs.forEach(t => {
       t.addEventListener('click', () => {
         show(set, t.dataset.tab);
-        if (/^(gun|mw4b)-/.test(t.dataset.tab) && $('.gunpick')) { try { history.replaceState(null, '', location.pathname + location.search + '#' + t.dataset.tab); } catch (_) { /* opened from disk */ } }
+        const spot = t.dataset.hash || t.dataset.tab;
+        if (/^(gun|mw4b)-/.test(spot) && $('.gunpick')) { try { history.replaceState(null, '', location.pathname + location.search + '#' + spot); } catch (_) { /* opened from disk */ } }
       });
       t.addEventListener('keydown', e => {
         const n = set.tabs.length, i = set.tabs.indexOf(t);
@@ -481,11 +482,11 @@
     const only = $('#onlyDifferences');
     /* the same card as the player wall */
     const side = (p, el) => {
-      const card = $('.pc', el), [h, v] = String(p.sens).split(' / '), old = p.status === 'mw4' ? '' : 'BO7 ';
+      const card = $('.pc', el), [h, v] = String(p.sens).split(' / '), old = p.old[0] ? 'BO7 ' : '', oldFov = p.old[1] ? 'BO7 ' : '';
       card.className = 'pc' + (p.cut ? '' : ' is-bare');
       card.style.cssText = `--team:${p.color};--ink:${p.ink};--em:${p.em};${p.box || ''}`;
       card.innerHTML = `<a class="card" href="${esc(p.slug)}.html"><span class="pc-bg">${p.logo ? `<i class="mark" style="--lg:url(/team-logos/ink/${esc(p.logo)}.webp)"></i>` : ''}${p.cut ? `<img class="pic ${esc(p.edge)}" src="${esc(p.cut)}" alt="" width="512" height="512">` : ''}</span>`
-        + `<span class="pc-nums${old ? ' is-old' : ''}"><span><b>${esc(h)}${v ? `<small>/${esc(v)}</small>` : ''}</b><i>${old ? 'BO7 sens' : 'Sens'}</i></span><span><b>${esc(p.fov)}</b><i>${old}FOV</i></span></span><span class="tag">${esc(p.name)}</span></a>`;
+        + `<span class="pc-nums"><span><b>${esc(h)}${v ? `<small>/${esc(v)}</small>` : ''}</b><i>${old ? 'BO7 sens' : 'Sens'}</i></span><span><b>${esc(p.fov)}</b><i>${oldFov}FOV</i></span></span><span class="tag">${esc(p.name)}</span></a>`;
     };
     const blank = v => v === null || v === undefined || v === '';
     const draw = () => {
