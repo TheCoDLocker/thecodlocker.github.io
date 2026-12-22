@@ -108,6 +108,69 @@
     });
   }
 
+  /* ---- tab sets: settings menu, a player's classes, guns, and the pros on a gun ---- */
+  const sets = $$('[data-tabs]').map(box => ({
+    box,
+    tabs: $$('[data-tab]', box).filter(t => t.closest('[data-tabs]') === box),
+    panels: $$('[data-panel]', box).filter(p => p.parentElement.closest('[data-tabs]') === box)
+  }));
+  function show(set, id, focus) {
+    const tab = set.tabs.find(t => t.dataset.tab === id);
+    if (!tab) return false;
+    set.tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    set.panels.forEach(p => p.classList.toggle('is-on', p.id === id));
+    const list = tab.parentElement;
+    if (list.scrollWidth > list.clientWidth) list.scrollTo({left: tab.offsetLeft - list.offsetLeft - 60, behavior: glide()});
+    if (focus) tab.focus({preventScroll: true});
+    $$('[data-row]').forEach(r => { if (r.closest('[data-panel]') === set.box.closest('[data-panel]')) r.classList.toggle('is-sel', r.dataset.row === id); });
+    return true;
+  }
+  function openTo(el) {
+    /* switch on every panel that holds this element, outermost first */
+    const chain = [];
+    for (let p = el.closest('[data-panel]'); p; p = p.parentElement.closest('[data-panel]')) chain.unshift(p);
+    chain.forEach(p => sets.forEach(s => { if (s.panels.includes(p)) show(s, p.id); }));
+    return chain.length > 0;
+  }
+  sets.forEach(set => {
+    const step = n => { const i = set.tabs.findIndex(t => t.getAttribute('aria-selected') === 'true'); show(set, set.tabs[(i + n + set.tabs.length) % set.tabs.length].dataset.tab, false); };
+    set.step = step;
+    set.tabs.forEach(t => {
+      t.addEventListener('click', () => {
+        show(set, t.dataset.tab);
+        if (/^(gun|mw4b)-/.test(t.dataset.tab) && $('.gunpick')) { try { history.replaceState(null, '', location.pathname + location.search + '#' + t.dataset.tab); } catch (_) { /* opened from disk */ } }
+      });
+      t.addEventListener('keydown', e => {
+        const n = set.tabs.length, i = set.tabs.indexOf(t);
+        const to = {ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1}[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        show(set, set.tabs[(to + n) % n].dataset.tab, true);
+      });
+    });
+    $$('[data-step]', set.box).forEach(b => b.addEventListener('click', () => step(+b.dataset.step)));
+    const on = set.tabs.find(t => t.getAttribute('aria-selected') === 'true');
+    if (on) show(set, on.dataset.tab);
+  });
+  const land = first => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const pro = /^player-(.+)$/.exec(id);
+    const el = pro ? $(`[data-class-card][data-player="${CSS.escape(pro[1])}"]`) : document.getElementById(id);
+    if (!el || !openTo(el)) return;
+    requestAnimationFrame(() => el.scrollIntoView({block: 'start', behavior: first ? 'auto' : glide()}));
+  };
+  addEventListener('hashchange', () => land(false));
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-open]');
+    if (!b) return;
+    const el = document.getElementById(b.dataset.open);
+    if (!el) return;
+    openTo(el);
+    const box = el.closest('.armory') || el;
+    box.scrollIntoView({block: 'start', behavior: glide()});
+  });
+
   /* ---- MW4 / BO7 tabs ---- */
   const tabs = $$('[data-season-tab]'), panels = $$('[data-season-panel]');
   const season = () => root.getAttribute('data-season') === 'bo7' ? 'bo7' : 'mw4';
@@ -178,6 +241,7 @@
     });
     const first = fromHash() || season();
     setSeason(first, false);
+    land(true);
     if (first === 'bo7' && location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) requestAnimationFrame(() => el.scrollIntoView({block: 'start'})); }
   }
   let ticking = false;
@@ -197,16 +261,14 @@
   if (copyBtn) copyBtn.addEventListener('click', () => {
     const name = $('.phero h1').textContent.trim(), team = $('.phero .teamname').textContent.trim();
     const s = season(), lines = [`${name}, ${team}`, s === 'bo7' ? 'Black Ops 7 settings, 2026 season' : 'Modern Warfare 4 settings, 2027 season', ''];
-    (s === 'bo7' ? ['controller-settings', 'graphics'] : ['mw4-settings', 'mw4-graphics']).forEach(id => {
+    (s === 'bo7' ? ['controller-settings', 'graphics'] : ['mw4-settings', 'hardware']).forEach(id => {
       const box = document.getElementById(id);
       if (!box) return;
-      $$('.set', box).forEach(set => {
-        const got = $$('.row', set).map(r => {
-          const v = $('dd', r).cloneNode(true), old = $('i', v);
-          if (old) old.remove();
-          return `${$('dt', r).textContent.trim()}: ${v.textContent.trim()}${old ? ' (last season)' : ''}`;
-        });
-        if (got.length) lines.push($('h3', set).textContent.trim(), ...got, '');
+      $$('.set, .kit section', box).forEach(set => {
+        const panel = set.closest('[data-panel]'), tab = panel && document.getElementById('t-' + panel.id);
+        const got = $$('dd[data-v]', set).map(d => `${d.parentElement.querySelector('dt').textContent.trim()}: ${d.dataset.v}${$('.was', d) ? ' (last season)' : ''}`);
+        const head = $('h3', set).textContent.trim();
+        if (got.length) lines.push(tab && !/^(Inputs|Deadzones)$/.test(head) && tab.textContent.trim() !== head ? `${tab.textContent.trim()}: ${head}` : head, ...got, '');
       });
     });
     const c = $('link[rel=canonical]');
@@ -249,13 +311,13 @@
         if (set.length > 1 && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')) showShot(pos + (ev.key === 'ArrowRight' ? 1 : -1));
       });
     }
-    const box = a.closest('.cls') || a.closest('.sec') || document;
-    set = $$('[data-shot]', box).filter(x => x.closest('.cls') === a.closest('.cls'));
+    const box = a.closest('.gs') || a.closest('.sec') || a.closest('main') || document;
+    set = $$('[data-shot]', box).filter(x => x.closest('.gs') === a.closest('.gs'));
     showShot(set.indexOf(a));
     viewer.showModal();
   });
 
-  /* ---- homepage: the wall of lockers ---- */
+  /* ---- homepage: the players ---- */
   const dir = $('#players'), walls = $$('[data-season-list]');
   if (dir && walls.length) {
     const search = $('#search'), sorter = $('#lockerSort');
@@ -314,78 +376,68 @@
     if (new URLSearchParams(location.search).get('team') && !location.hash) dir.scrollIntoView({block: 'start'});
   }
 
-  /* ---- pick two to compare, from any set of lockers ---- */
-  const picks = $$('[data-pick]');
-  if (picks.length) {
+  /* ---- compare two: turn picking on, then tap two cards ---- */
+  const mode = $('#pickMode'), picks = $$('.pc[data-pick]');
+  if (mode && picks.length) {
     let chosen = [], tray;
     const draw = () => {
       if (!tray) {
         tray = document.createElement('aside');
         tray.className = 'tray';
         tray.setAttribute('aria-label', 'Players to compare');
-        tray.innerHTML = '<div aria-live="polite"></div><button type="button">Clear</button><a class="btn btn-ink">Compare</a>';
+        tray.innerHTML = '<div aria-live="polite"></div><button type="button">Cancel</button><a class="btn btn-ink">Compare</a>';
         document.body.appendChild(tray);
-        $('button', tray).addEventListener('click', () => { const was = chosen[0]; chosen = []; draw(); const b = $(`[data-pick="${was}"]`); if (b) b.focus({preventScroll: true}); });
+        $('button', tray).addEventListener('click', () => { picking(false); mode.focus({preventScroll: true}); });
       }
-      tray.hidden = !chosen.length;
-      $('div', tray).innerHTML = chosen.map(s => { const p = bySlug.get(s); return `<span class="picked" style="${skin(p)}"><span class="pp" aria-hidden="true">${face(p)}</span>${esc(p.tag)}</span>`; }).join('') + (chosen.length === 1 ? '<span>Pick one more</span>' : '');
+      const on = mode.getAttribute('aria-pressed') === 'true';
+      tray.hidden = !on;
+      $('div', tray).innerHTML = chosen.map(s => { const p = bySlug.get(s); return `<span class="picked" style="${skin(p)}"><span class="pp" aria-hidden="true">${face(p)}</span>${esc(p.tag)}</span>`; }).join('') + (chosen.length < 2 ? `<span>${chosen.length ? 'Pick one more' : 'Tap two players'}</span>` : '');
       const go = $('a', tray), ready = chosen.length === 2;
       go.setAttribute('aria-disabled', String(!ready));
       if (ready) go.href = `compare.html?a=${chosen[0]}&b=${chosen[1]}`; else go.removeAttribute('href');
-      picks.forEach(b => b.setAttribute('aria-pressed', String(chosen.includes(b.dataset.pick))));
+      picks.forEach(c => { const yes = chosen.includes(c.dataset.pick); c.classList.toggle('is-picked', yes); const a = $('.card', c); if (on) a.setAttribute('aria-pressed', String(yes)); else a.removeAttribute('aria-pressed'); });
     };
-    picks.forEach(b => b.addEventListener('click', () => {
-      const s = b.dataset.pick;
+    const picking = on => {
+      mode.setAttribute('aria-pressed', String(on));
+      dir.classList.toggle('is-picking', on);
+      if (!on) chosen = [];
+      draw();
+    };
+    mode.addEventListener('click', () => picking(mode.getAttribute('aria-pressed') !== 'true'));
+    dir.addEventListener('click', e => {
+      if (!dir.classList.contains('is-picking')) return;
+      const c = e.target.closest('.pc');
+      if (!c) return;
+      e.preventDefault();
+      const s = c.dataset.pick;
+      if (!s) return;
       if (chosen.includes(s)) chosen = chosen.filter(x => x !== s);
       else { if (chosen.length === 2) chosen.shift(); chosen.push(s); }
       draw();
-    }));
+    }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && dir.classList.contains('is-picking')) picking(false); });
   }
 
-  /* ---- classes page filter ---- */
-  const bar = $('[data-class-filter]');
-  if (bar) {
-    const btns = $$('[data-cf]', bar), cards = $$('[data-class-card]'), groups = $$('[data-gun-group]'), count = $('#classCount'), list = $('#all-classes');
-    const run = (key, push) => {
-      const [kind, val] = key.split(':');
-      let n = 0;
-      cards.forEach(c => { const on = kind === 'all' || c.dataset[kind] === val; c.hidden = !on; if (on) n++; });
-      groups.forEach(g => {
-        g.hidden = !$$('[data-class-card]', g).some(c => !c.hidden);
-        const old = $('.older', g);
-        if (old) {
-          const some = $$('[data-class-card]', old).some(c => !c.hidden);
-          old.hidden = !some;
-          old.open = kind === 'player' && some;
-        }
-      });
-      btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cf === key)));
-      if (count) count.textContent = kind === 'all' ? `${n} classes` : `${n} of ${cards.length} classes`;
-      if (push) { try { history.replaceState(null, '', location.pathname + location.search + (kind === 'all' ? '' : `#${kind}-${val}`)); } catch (_) { /* opened from disk */ } }
-    };
-    document.addEventListener('click', e => {
-      const b = e.target.closest('[data-cf]');
-      if (!b) return;
-      e.preventDefault();
-      run(b.dataset.cf, true);
-      const y = list.getBoundingClientRect().top;
-      if (!bar.contains(b) || y < 0) list.scrollIntoView({block: 'start', behavior: glide()});
-    });
-    const fromHash = () => {
-      const h = decodeURIComponent(location.hash.slice(1)), m = /^(gun|player)-([a-z0-9-]+)$/.exec(h);
-      if (m && btns.some(b => b.dataset.cf === `${m[1]}:${m[2]}`)) { run(`${m[1]}:${m[2]}`, false); requestAnimationFrame(() => list.scrollIntoView({block: 'start'})); return; }
-      const card = h && document.getElementById(h);
-      if (card && card.matches('[data-class-card]')) {
-        if (card.hidden) run('all', false);
-        const old = card.closest('.older');
-        if (old) old.open = true;
-        requestAnimationFrame(() => card.scrollIntoView({block: 'start'}));
-      }
-    };
-    run('all', false);
-    addEventListener('hashchange', fromHash);
-    fromHash();
-  }
+  /* ---- a card opens into the player's page, and folds back when you return ---- */
+  const PARTS = [['.pic', 'pro-pic'], ['.pc-nums>span:nth-child(1) b', 'pro-sens'], ['.pc-nums>span:nth-child(2) b', 'pro-fov'], ['.tag', 'pro-name']];
+  const name = card => { const set = PARTS.map(([q, n]) => [$(q, card), n]).filter(x => x[0]); set.forEach(([el, n]) => { el.style.viewTransitionName = n; }); return () => set.forEach(([el]) => { el.style.viewTransitionName = ''; }); };
+  const near = slug => $$(`.card[data-tag="${CSS.escape(slug)}"]`).map(a => a.closest('.pc')).filter(c => c.checkVisibility()).find(c => { const r = c.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+  const slugOf = u => { const m = /\/([a-z0-9-]+)\.html$/.exec(new URL(u).pathname); return m ? m[1] : null; };
+  addEventListener('pageswap', e => {
+    if (!e.viewTransition || !e.activation || !e.activation.entry.url) return;
+    const s = slugOf(e.activation.entry.url), c = s && near(s);
+    if (!c) return;
+    if ($('.phero')) $$('.phero .pic, .phero dd, .phero h1').forEach(x => { x.style.viewTransitionName = 'none'; });
+    const undo = name(c);
+    e.viewTransition.finished.finally(undo);
+  });
+  addEventListener('pagereveal', e => {
+    if (!e.viewTransition || $('.phero') || !window.navigation || !navigation.activation || !navigation.activation.from || !navigation.activation.from.url) return;
+    const s = slugOf(navigation.activation.from.url), c = s && near(s);
+    if (!c) return;
+    const undo = name(c);
+    e.viewTransition.finished.finally(undo);
+  });
 
   /* ---- sortable table on the stats page ---- */
   const table = $('#ptable');
@@ -427,23 +479,20 @@
       return `<path d="M120 204L${120 - x} ${204 - y}A${R} ${R} 0 0 1 ${120 + x} ${204 - y}Z" fill="${p.color}" fill-opacity=".12" stroke="${p.color}" stroke-width="4" stroke-linejoin="round"${dash ? ' stroke-dasharray="10 7"' : ''}/>`;
     };
     const only = $('#onlyDifferences');
+    /* the same card as the player wall */
     const side = (p, el) => {
-      el.style.cssText = `--team:${p.color};--ink:${p.ink}`;
-      $('h2', el).textContent = p.name;
-      const go = $('.info > a', el);
-      go.href = p.slug + '.html';
-      go.textContent = p.team;
-      const old = $('.cut, .ini', el), pic = document.createElement(p.cut ? 'img' : 'span');
-      pic.className = p.cut ? `cut ${p.edge}` : 'ini';
-      if (p.cut) { pic.src = p.cut; pic.alt = ''; pic.width = pic.height = 512; } else pic.textContent = initials(p.name);
-      old.replaceWith(pic);
+      const card = $('.pc', el), [h, v] = String(p.sens).split(' / '), old = p.status === 'mw4' ? '' : 'BO7 ';
+      card.className = 'pc' + (p.cut ? '' : ' is-bare');
+      card.style.cssText = `--team:${p.color};--ink:${p.ink};--em:${p.em};${p.box || ''}`;
+      card.innerHTML = `<a class="card" href="${esc(p.slug)}.html"><span class="pc-bg">${p.logo ? `<i class="mark" style="--lg:url(/team-logos/ink/${esc(p.logo)}.webp)"></i>` : ''}${p.cut ? `<img class="pic ${esc(p.edge)}" src="${esc(p.cut)}" alt="" width="512" height="512">` : ''}</span>`
+        + `<span class="pc-nums${old ? ' is-old' : ''}"><span><b>${esc(h)}${v ? `<small>/${esc(v)}</small>` : ''}</b><i>${old ? 'BO7 sens' : 'Sens'}</i></span><span><b>${esc(p.fov)}</b><i>${old}FOV</i></span></span><span class="tag">${esc(p.name)}</span></a>`;
     };
     const blank = v => v === null || v === undefined || v === '';
     const draw = () => {
       const a = P[A.value], b = P[B.value], c = same(a, b) ? {...b, color: '#ffffff'} : b;
       side(a, $('#sideA'));
       side(b, $('#sideB'));
-      $('#cmpDials').innerHTML = dial('Left stick', a, b, 'l') + dial('Right stick', a, b, 'r') + `<div class="dial"><svg viewBox="0 0 240 240" role="img" aria-label="Field of view">${wedge(a, 0)}${wedge(c, 1)}<circle class="d-min" cx="120" cy="204" r="7"/></svg><div><h3>Field of view</h3>${legend(a, b, p => p.fov || 'not shown')}</div></div>`;
+      $('#cmpDials').innerHTML = dial('Left stick', a, b, 'l') + dial('Right stick', a, b, 'r') + `<div class="dial"><svg viewBox="0 40 240 178" role="img" aria-label="Field of view">${wedge(a, 0)}${wedge(c, 1)}<circle class="d-min" cx="120" cy="204" r="7"/></svg><div><h3>Field of view</h3>${legend(a, b, p => p.fov || 'not shown')}</div></div>`;
       let rows = '', diffs = 0;
       data.fields.forEach(([k, label]) => {
         const va = a[k], vb = b[k];
@@ -473,13 +522,19 @@
   /* ---- a real controller on the deadzone dials ---- */
   const live = $('[data-pad-live]');
   if (live && navigator.getGamepads) {
-    const boards = $$('.phero ~ main [data-dial]').slice(0, 2).map((svg, i) => ({svg, lo: +svg.dataset.lo, hi: +svg.dataset.hi, ax: i * 2, log: []}));
+    const boards = $$('.phero ~ main .dials [data-dial]').slice(0, 2).map((svg, i) => ({svg, lo: +svg.dataset.lo, hi: +svg.dataset.hi, ax: i * 2, log: []}));
     let running = false;
     const NS = 'http://www.w3.org/2000/svg';
     const pad = () => [...navigator.getGamepads()].find(g => g && g.connected && g.axes.length >= 4);
+    const menu5 = sets.find(s => s.box.hasAttribute('data-bumpers')), held = [false, false];
     const frame = () => {
       const g = pad();
       if (!g) { running = false; live.textContent = 'Controller disconnected.'; boards.forEach(b => { if (b.dot) b.dot.style.display = 'none'; }); return; }
+      if (menu5) [4, 5].forEach((n, i) => {
+        const down = !!(g.buttons && g.buttons[n] && g.buttons[n].pressed);
+        if (down && !held[i]) { menu5.step(i ? 1 : -1); const k = $$('.bump', menu5.box)[i]; k.classList.add('is-hit'); setTimeout(() => k.classList.remove('is-hit'), 160); }
+        held[i] = down;
+      });
       const out = boards.map((b, i) => {
         const x = g.axes[b.ax], y = g.axes[b.ax + 1], m = Math.min(1, Math.hypot(x, y)) * 100;
         if (!b.dot) { b.dot = document.createElementNS(NS, 'circle'); b.dot.setAttribute('class', 'd-you'); b.dot.setAttribute('r', '8'); b.svg.appendChild(b.dot); }

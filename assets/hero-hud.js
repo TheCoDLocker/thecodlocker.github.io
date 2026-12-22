@@ -1,23 +1,10 @@
-/* Homepage hero: HUD readouts, crosshair, headline decode and the player card rail.
-   Everything here is enhancement: without it the hero still shows the headline,
-   search and a scrollable row of cards. */
+/* Homepage hero: crosshair, headline decode and the row of player cards.
+   Without this script the hero still shows the headline, search and a row you can scroll. */
 (function () {
   const hero = document.querySelector('.hx-hero');
   if (!hero) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const pad = (n, w) => String(Math.max(0, Math.round(n))).padStart(w, '0');
-
-  /* Scroll readout */
-  const scrollOut = hero.querySelector('[data-hud="scroll"]');
-  if (scrollOut) {
-    const tick = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      scrollOut.textContent = pad(max > 0 ? scrollY / max * 100 : 0, 3);
-    };
-    addEventListener('scroll', tick, {passive: true});
-    tick();
-  }
 
   /* Headline decode: letters cycle through glyphs and settle left to right.
      Every word is locked to its finished width before the scramble starts, and
@@ -26,9 +13,8 @@
   const words = [...hero.querySelectorAll('[data-decode] .hx-word')];
   if (!still && words.length) {
     const glyphs = 'ABCDEFGHKNPRSTUVXYZ0123456789';
-    const booting = document.documentElement.classList.contains('hx-boot');
     const fontReady = document.fonts && document.fonts.load
-      ? Promise.race([document.fonts.load('700 100px "Barlow Condensed"'), new Promise(r => setTimeout(r, 2500))])
+      ? Promise.race([document.fonts.load('800 100px "Saira Extra Condensed"'), new Promise(r => setTimeout(r, 2500))])
       : Promise.resolve();
     fontReady.then(() => {
       const finals = words.map(w => w.textContent);
@@ -56,15 +42,13 @@
         };
         requestAnimationFrame(step);
       });
-      setTimeout(run, booting ? Math.max(0, 1100 - performance.now()) : 0);
+      run();
     });
   }
 
-  /* Crosshair and pointer readout. Over the search box or the hero buttons the
+  /* Crosshair. Over the search box or the hero buttons the
      crosshair snaps to the control's centre and brackets it, like aim assist. */
   const reticle = hero.querySelector('.hx-reticle');
-  const xOut = hero.querySelector('[data-hud="x"]');
-  const yOut = hero.querySelector('[data-hud="y"]');
   const tag = reticle && reticle.querySelector('em');
   if (reticle && fine && !still) {
     let tx = 0, ty = 0, cx = 0, cy = 0, running = false, label = null, locked = null;
@@ -101,14 +85,12 @@
       if (lockEl !== locked) lockOn(lockEl);
       aim(e, lockEl);
       if (!hero.classList.contains('hx-aim')) { cx = tx; cy = ty; hero.classList.add('hx-aim'); }
-      if (xOut) xOut.textContent = pad(tx, 4);
-      if (yOut) yOut.textContent = pad(ty, 4);
       const card = target && target.closest('.hx-card');
       const next = lockEl ? 'lock:' + lockEl.dataset.lock : card ? 'card:' + card.dataset.name : '';
       if (next !== label) {
         label = next;
-        reticle.style.setProperty('--rc', card ? card.style.getPropertyValue('--t') : 'var(--accent)');
-        tag.textContent = lockEl ? 'Lock // ' + lockEl.dataset.lock : card ? 'Target ' + card.dataset.name : '';
+        reticle.style.setProperty('--rc', card ? card.style.getPropertyValue('--team') : 'var(--accent)');
+        tag.textContent = lockEl ? lockEl.dataset.lock : '';
       }
       if (!running) { running = true; requestAnimationFrame(frame); }
     });
@@ -132,7 +114,6 @@
     rail.appendChild(copy);
   });
   view.classList.add('is-live');
-  const countOut = hero.querySelector('[data-hud="card"]');
   const SPEED = 0.03; // pixels per millisecond
   let W = 1, step = 1, padL = 0, anim = null;
   const measure = () => {
@@ -151,13 +132,9 @@
   measure(); anim = makeAnim();
 
   let off = 0, auto = false, target = null, vel = 0, dragging = false, hovering = false, visible = true, pid = null;
-  let flipped = false, keyFocus = false, pausedUntil = 0, startAt = Infinity, shown = -1, last = 0;
+  let flipped = false, keyFocus = false, pausedUntil = 0, startAt = Infinity, last = 0;
   const pause = ms => { pausedUntil = Math.max(pausedUntil, performance.now() + ms); };
-  const showCount = x => {
-    const i = Math.floor((x + step / 2) / step) % total;
-    if (countOut && i !== shown) { shown = i; countOut.textContent = pad(i + 1, 2) + ' / ' + pad(total, 2); }
-  };
-  const apply = () => { const x = mod(off); rail.style.transform = `translate3d(${-x}px,0,0)`; showCount(x); };
+  const apply = () => { const x = mod(off); rail.style.transform = `translate3d(${-x}px,0,0)`; };
   const toManual = () => {
     if (!auto) return;
     if (anim.currentTime != null) off = anim.currentTime * SPEED;
@@ -186,7 +163,6 @@
       const h = held();
       if (h && anim.playState === 'running') anim.pause();
       else if (!h && anim.playState === 'paused') anim.play();
-      if (anim.currentTime != null) showCount(mod(anim.currentTime * SPEED));
     }
     requestAnimationFrame(frame);
   };
@@ -271,7 +247,11 @@
 
   // Flip cards: tap the front for settings, tap again (or the x) to turn back.
   const setFlip = (card, on) => {
+    card.classList.add('is-turning');
+    void card.offsetWidth; // the back has to be there before the turn starts
     card.classList.toggle('is-flipped', on);
+    clearTimeout(card.turned);
+    if (!on) card.turned = setTimeout(() => card.classList.remove('is-turning'), 600);
     const front = card.querySelector('.hx-front'), back = card.querySelector('.hx-back');
     front.setAttribute('aria-expanded', String(on));
     front.inert = on; back.inert = !on;
