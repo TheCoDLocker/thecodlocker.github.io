@@ -139,7 +139,7 @@
       t.addEventListener('click', () => {
         show(set, t.dataset.tab);
         const spot = t.dataset.hash || t.dataset.tab;
-        if (/^(gun|mw4b)-/.test(spot) && $('.gunpick')) { try { history.replaceState(null, '', location.pathname + location.search + '#' + spot); } catch (_) { /* opened from disk */ } }
+        if (/^(gun|mw4b)-/.test(spot) && $('.armory')) { try { history.replaceState(null, '', location.pathname + location.search + '#' + spot); } catch (_) { /* opened from disk */ } }
       });
       t.addEventListener('keydown', e => {
         const n = set.tabs.length, i = set.tabs.indexOf(t);
@@ -159,7 +159,7 @@
     const pro = /^player-(.+)$/.exec(id);
     const el = pro ? $(`[data-class-card][data-player="${CSS.escape(pro[1])}"]`) : document.getElementById(id);
     if (!el || !openTo(el)) return;
-    requestAnimationFrame(() => el.scrollIntoView({block: 'start', behavior: first ? 'auto' : glide()}));
+    requestAnimationFrame(() => el.scrollIntoView({block: 'start', behavior: first ? 'instant' : glide()}));
   };
   addEventListener('hashchange', () => land(false));
   document.addEventListener('click', e => {
@@ -244,7 +244,7 @@
     setSeason(first, false);
     land(true);
     if (first === 'bo7' && location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) requestAnimationFrame(() => el.scrollIntoView({block: 'start'})); }
-  }
+  } else land(true);
   let ticking = false;
   const top = $('.totop');
   const onScroll = () => {
@@ -485,8 +485,8 @@
       const card = $('.pc', el), [h, v] = String(p.sens).split(' / '), old = p.old[0] ? 'BO7 ' : '', oldFov = p.old[1] ? 'BO7 ' : '';
       card.className = 'pc' + (p.cut ? '' : ' is-bare');
       card.style.cssText = `--team:${p.color};--ink:${p.ink};--em:${p.em};${p.box || ''}`;
-      card.innerHTML = `<a class="card" href="${esc(p.slug)}.html"><span class="pc-bg">${p.logo ? `<i class="mark" style="--lg:url(/team-logos/ink/${esc(p.logo)}.webp)"></i>` : ''}${p.cut ? `<img class="pic ${esc(p.edge)}" src="${esc(p.cut)}" alt="" width="512" height="512">` : ''}</span>`
-        + `<span class="pc-nums"><span><b>${esc(h)}${v ? `<small>/${esc(v)}</small>` : ''}</b><i>${old ? 'BO7 sens' : 'Sens'}</i></span><span><b>${esc(p.fov)}</b><i>${oldFov}FOV</i></span></span><span class="tag">${esc(p.name)}</span></a>`;
+      card.innerHTML = `<a class="card" href="${esc(p.slug)}.html"><span class="pc-bg">${p.logo ? `<i class="mark" style="--lg:url(/team-logos/ink/${esc(p.logo)}.webp)"></i>` : p.mark ? `<i class="mark is-text" aria-hidden="true">${esc(p.mark)}</i>` : ''}${p.cut ? `<img class="pic ${esc(p.edge)}" src="${esc(p.cut)}" alt="" width="512" height="512">` : ''}</span>`
+        + `<span class="pc-nums"><span><b>${esc(h)}${v ? `<small>/${esc(v)}</small>` : ''}</b><i>${old ? 'BO7 sens' : 'Sens'}</i></span>${p.fov ? `<span><b>${esc(p.fov)}</b><i>${oldFov}FOV</i></span>` : ''}</span><span class="tag">${esc(p.name)}</span></a>`;
     };
     const blank = v => v === null || v === undefined || v === '';
     const draw = () => {
@@ -558,5 +558,100 @@
     const start = () => { if (!running && pad()) { running = true; requestAnimationFrame(frame); } };
     addEventListener('gamepadconnected', start);
     start();
+  }
+
+  /* ---- try a build on the gun pages ---- */
+  $$('[data-builder]').forEach(box => {
+    const d = JSON.parse($('script', box).textContent), sel = $$('select', box), cells = $$('.gs-stats > div', box), say = $('.b-say', box);
+    const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+    const run = () => {
+      const on = sel.map(s => s.value).filter(Boolean), v = d.base.slice();
+      on.forEach(p => (d.parts[p] || []).forEach((x, i) => { v[i + 1] += x; }));
+      cells.forEach((c, i) => {
+        const by = v[i] - d.base[i];
+        c.style.setProperty('--p', Math.max(0, Math.min(100, v[i])) + '%');
+        $('dd', c).innerHTML = v[i] + (by ? `<small class="${by > 0 ? 'up' : ''}">${by > 0 ? '+' : ''}${by}</small>` : '');
+      });
+      const key = [...on].sort().join('|'), same = d.builds.find(b => b[0].join('|') === key);
+      if (on.length > 5) say.textContent = `That’s ${on.length} attachments. The game only lets you have five.`;
+      else if (same) say.innerHTML = `<b>${same[1].length} pro${same[1].length > 1 ? 's' : ''} on this one:</b> ${esc(list(same[1]))}.`;
+      else if (!on.length) say.textContent = 'No attachments. This is how the gun starts out.';
+      else say.textContent = on.length < 5 ? `${5 - on.length} more to go.` : 'None of the pros on this site have this exact build.';
+    };
+    sel.forEach(s => s.addEventListener('change', run));
+    run();
+  });
+
+  /* ---- who plays closest to you, on the compare page ---- */
+  const like = $('#like');
+  if (like && data) {
+    const f = $('form', like), out = $('ol', like), note = $('.fine', like);
+    const K = [['sens', 'sens', .05], ['fov', 'FOV', 2], ['llo', 'left min', 1], ['lhi', 'left max', 5], ['rlo', 'right min', 1], ['rhi', 'right max', 5]];
+    const val = (p, k) => k === 'sens' ? parseFloat(p.sens) : k === 'fov' ? p.fov : p[k];
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const me = K.map(([k, n, u]) => [k, n, u, parseFloat(f.elements[k].value)]).filter(x => !Number.isNaN(x[3]));
+      if (!me.length) { note.textContent = 'Fill in at least one box.'; out.replaceChildren(); return; }
+      const got = Object.values(data.players).map(p => {
+        let far = 0, had = 0; const off = [];
+        me.forEach(([k, n, u, x]) => {
+          const v = val(p, k);
+          if (v === null || v === undefined || Number.isNaN(v)) return;
+          had++;
+          const by = +(v - x).toFixed(2);
+          far += Math.abs(by) / u;
+          if (by) off.push(`${n} <em>${k === 'sens' ? v.toFixed(2) : v}</em>`);
+        });
+        return {p, had, off, far: had ? far / had : Infinity};
+      }).filter(r => r.had === me.length).sort((a, b) => a.far - b.far || a.p.name.localeCompare(b.p.name)).slice(0, 5);
+      out.innerHTML = got.map(({p, off}) => `<li><a href="${esc(p.slug)}.html" style="${skin(p)}"><span class="pp" aria-hidden="true">${p.cut ? `<img src="${esc(p.cut)}" alt="" width="512" height="512">` : esc(initials(p.name))}</span><b>${esc(p.name)}</b><span>${off.length ? off.join(', ') : 'Same as yours'}</span></a></li>`).join('');
+      note.textContent = got.length ? 'Closest first. Each line shows what’s different from yours.' : 'Nobody has shown all of those. Try leaving a box empty.';
+    });
+  }
+
+  /* ---- stick tester on the deadzone guide ---- */
+  const tester = $('[data-tester]');
+  if (tester) {
+    const NS = 'http://www.w3.org/2000/svg', say = $('.say', tester);
+    const S = $$('.dial', tester).map((fig, i) => {
+      const svg = $('svg', fig), [lo, hi] = $$('input', fig), [bl, bh] = $$('.pair-in b', fig);
+      const s = {svg, lo, hi, ax: i * 2, log: [], far: 0, rest: null, name: i ? 'right' : 'left'};
+      const set = () => {
+        if (+lo.value > +hi.value - 5) lo.value = +hi.value - 5;
+        bl.textContent = lo.value; bh.textContent = hi.value;
+        $('.d-min', svg).setAttribute('r', Math.max(1.8, +lo.value));
+        $('.d-zone', svg).setAttribute('r', hi.value);
+        $('.d-max', svg).setAttribute('r', hi.value);
+      };
+      lo.addEventListener('input', set); hi.addEventListener('input', set); set();
+      return s;
+    });
+    let on = false;
+    const pad = () => navigator.getGamepads && [...navigator.getGamepads()].find(g => g && g.connected && g.axes.length >= 4);
+    const frame = () => {
+      const g = pad();
+      if (!g) { on = false; say.textContent = 'Controller disconnected.'; return; }
+      S.forEach(s => {
+        const x = g.axes[s.ax], y = g.axes[s.ax + 1], m = Math.min(1, Math.hypot(x, y)) * 100, k = m ? Math.min(1, m / 100 / Math.hypot(x, y)) : 1;
+        if (!s.dot) { s.dot = document.createElementNS(NS, 'circle'); s.dot.setAttribute('class', 'd-you'); s.dot.setAttribute('r', '8'); s.svg.appendChild(s.dot); }
+        s.dot.setAttribute('cx', 120 + x * 100 * k); s.dot.setAttribute('cy', 120 + y * 100 * k);
+        s.far = Math.max(s.far, m);
+        s.log.push(m);
+        if (s.log.length > 60) s.log.shift();
+        if (s.log.length === 60 && m < 20 && Math.max(...s.log) - Math.min(...s.log) < 1) s.rest = Math.max(s.rest || 0, Math.max(...s.log));
+      });
+      const line = s => {
+        if (s.rest === null) return `Let go of the ${s.name} stick.`;
+        const need = Math.min(20, Math.floor(s.rest) + 1);
+        return `Your ${s.name} stick has rested as far out as <b>${s.rest.toFixed(1)}</b>, so <b>${need}</b> is the lowest minimum that won’t drift` + (s.far > 60 ? `. The furthest it’s been pushed is <b>${s.far.toFixed(0)}</b>.` : '.');
+      };
+      const t = S.map(line).join('<br>');
+      if (say.innerHTML !== t) say.innerHTML = t;
+      requestAnimationFrame(frame);
+    };
+    const go = () => { if (!on && pad()) { on = true; requestAnimationFrame(frame); } };
+    addEventListener('gamepadconnected', go);
+    $('[data-forget]', tester).addEventListener('click', () => { S.forEach(s => { s.rest = null; s.far = 0; s.log = []; }); });
+    go();
   }
 })();

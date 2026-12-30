@@ -1,2 +1,3 @@
-# https-codlocker.com
-CDL pro player settings &amp; classes — Black Ops 7, 2026 season
+# CODLOCKER
+
+Settings and classes from Call of Duty League pros, for Modern Warfare 4 and the 2027 season. Live at https://thecodlocker.com
